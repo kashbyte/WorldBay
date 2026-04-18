@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<link rel="icon" href="/images/WorldBay_Logo.ico">
+	<meta charset="UTF-8">
+	<title th:text="${user.name} + ' - Seller Profile - WorldBay'"></title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<style>
+		/* Custom styles for the cards */
+		.card {
+			border: 1px solid #ddd;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+			transition: transform 0.2s;
+		}
+
+		.card:hover {
+			transform: scale(1.02);
+		}
+
+		.card-body {
+			padding: 1rem;
+		}
+
+		.card-img-top {
+			width: 100%;
+			height: 200px;
+			object-fit: cover;
+		}
+
+		.card-title {
+			font-size: 1.1rem;
+			font-weight: bold;
+		}
+
+		.card-text {
+			font-size: 0.9rem;
+			color: #666;
+		}
+
+		.card-price {
+			font-size: 1rem;
+			color: #007bff;
+			font-weight: bold;
+		}
+
+		.card-link {
+			text-decoration: none;
+			color: #fff;
+		}
+
+		.card-link:hover {
+			text-decoration: none;
+			color: #fff;
+		}
+
+		/* Star rating styles */
+		.star-rating {
+			font-size: 0;
+		}
+
+		.star-rating input {
+			display: none;
+		}
+
+		.star-rating label {
+			display: inline-block;
+			font-size: 1.5rem;
+			padding: 0 0.1rem;
+			color: #ccc;
+			cursor: pointer;
+		}
+
+		.star-rating label:before {
+			content: '\2605';
+		}
+
+		.star-rating input:checked~label {
+			color: #f7d94c;
+		}
+
+		.star-rating {
+			direction: rtl;
+		}
+
+
+		/* Custom styles for the anchor link button */
+		.scroll-to-reviews-btn {
+			display: inline-block;
+			padding: 12px 20px;
+			font-size: 16px;
+			font-weight: bold;
+			color: #fff;
+			background-image: linear-gradient(45deg, #007bff, #0056b3);
+			border: none;
+			border-radius: 50px;
+			text-decoration: none;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			transition: transform 0.2s, box-shadow 0.2s;
+		}
+
+		.scroll-to-reviews-btn:hover {
+			transform: scale(1.05);
+			box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+			color: #fff;
+		}
+
+		/* Additional styles for average rating */
+		.average-rating {
+			display: flex;
+			align-items: center;
+		}
+
+		.average-value {
+			font-size: 2rem;
+			font-weight: bold;
+			margin-right: 10px;
+		}
+
+		.average-divider {
+			font-size: 2rem;
+			margin: 0 5px;
+		}
+
+		.average-max-value {
+			font-size: 2rem;
+			font-weight: bold;
+		}
+
+		.star-fill {
+			height: 20px;
+			background-color: #f7d94c;
+			border-radius: 5px;
+		}
+
+		/* Additional styles for rating bars */
+		.star-rating-bar-1 .star-fill {
+			background-color: #f7d94c;
+			/* Yellow */
+		}
+
+		.star-rating-bar-2 .star-fill {
+			background-color: #66c2a5;
+			/* Green */
+		}
+
+		.star-rating-bar-3 .star-fill {
+			background-color: #fc8d62;
+			/* Orange */
+		}
+
+		.star-rating-bar-4 .star-fill {
+			background-color: #8da0cb;
+			/* Purple */
+		}
+
+		.star-rating-bar-5 .star-fill {
+			background-color: #e78ac3;
+			/* Pink */
+		}
+	</style>
+</head>
+
+<body>
+	<div th:replace="fragments/navbarHeader"></div>
+
+
+
+	<!-- Seller Profile Information -->
+	<div class="container my-4">
+		<h1>Seller Profile - <span th:text="${user.name}"></span></h1>
+
+		<!-- Display the average rating as a numeric value -->
+		<div class="mb-3">
+			<h4>Average Rating:</h4>
+			<div class="average-rating">
+				<span class="average-value" th:text="${averageRating}"></span>
+				<span class="average-divider">/</span>
+				<span class="average-max-value">5.0</span>
+			</div>
+		</div>
+
+		<!-- Display the rating bars using the list with comments -->
+		<div class="star-ratings-container"
+			th:if="${starRatingsPercentage != null && starRatingsPercentage.size() > 0}">
+			<div th:each="rating : ${starRatingsPercentage}" th:class="'star-rating-bar-' + ${rating.key}">
+				<span class="star-rating-label" th:text="${rating.key + ' stars'}"></span>
+				<div class="star-fill" th:style="'width:' + ${rating.value} + '%'"></div>
+			</div>
+		</div>
+
+		<!-- Anchor link to scroll to Ratings and Reviews Section -->
+		<div style="text-align: center; margin-top: 20px;">
+			<a href="#ratingsAndReviews" class="scroll-to-reviews-btn">Post a Rating and Review</a>
+		</div>
+
+		<!-- Seller's Listed Products Section -->
+		<div class="container mt-4">
+			<h2>Listed Products</h2>
+			<div class="row row-cols-1 row-cols-md-3 g-4">
+				<th:block th:each="item : ${itemList}">
+					<div class="col">
+						<div class="card">
+							<img class="card-img-top"
+								th:src="@{/uploads/items/{id}/{ImgName} (id=${item.id}, ImgName=${item.imgName})}"
+								alt="Card image cap">
+							<div class="card-body">
+								<h5 class="card-title" th:text="${item.name}"></h5>
+								<p class="card-text" th:text="${item.description}"></p>
+								<p class="card-price">$<span
+										th:text="${#numbers.formatDecimal(item.price, 1, 2)}"></span></p>
+								<a th:href="@{/items/{id}(id=${item.id})}" class="card-link btn btn-primary">View</a>
+							</div>
+						</div>
+					</div>
+				</th:block>
+			</div>
+		</div>
+
+		<!-- Ratings and Reviews Section -->
+		<div class="container mt-4" id="ratingsAndReviews">
+			<h2>Ratings and Reviews</h2>
+
+			<br>
+
+			<!-- Form for users to submit new ratings and reviews -->
+			<form th:action="@{/seller/{sellerId}/addReview(sellerId=${user.id})}" method="post"
+				onsubmit="return validateForm();">
+				<div class="form-group" style="text-align: left;">
+					<label for="rating">Rating:</label>
+					<div class="star-rating">
+						<input type="radio" id="star5" name="rating" value="5" />
+						<label for="star5"></label>
+						<input type="radio" id="star4" name="rating" value="4" />
+						<label for="star4"></label>
+						<input type="radio" id="star3" name="rating" value="3" />
+						<label for="star3"></label>
+						<input type="radio" id="star2" name="rating" value="2" />
+						<label for="star2"></label>
+						<input type="radio" id="star1" name="rating" value="1" />
+						<label for="star1"></label>
+					</div>
+				</div>
+				<div id="ratingErrorMessage" style="color: red; display: none;">
+					Please select a rating.
+				</div>
+				<div class="form-group">
+					<label for="comment">Comment:</label>
+					<textarea class="form-control" id="comment" name="comment" rows="3" maxlength="255"></textarea>
+					<small id="remainingCharacters" class="form-text text-muted"></small>
+				</div>
+				<br>
+				<button type="submit" class="btn btn-primary" onclick="return updateRatingBars();">Submit
+					Review</button>
+			</form>
+
+			<!-- JavaScript code to limit characters and update remaining characters count -->
+			<script>
+				const maxCharacters = 255;
+				const commentTextArea = document.getElementById('comment');
+				const remainingCharactersSpan = document.getElementById('remainingCharacters');
+
+				function limitCharacters() {
+					const remainingCharacters = maxCharacters - commentTextArea.value.length;
+					if (remainingCharacters < 0) {
+						commentTextArea.value = commentTextArea.value.substring(0, maxCharacters);
+						remainingCharactersSpan.textContent = "0 characters remaining";
+					} else {
+						remainingCharactersSpan.textContent = remainingCharacters + " characters remaining";
+					}
+				}
+
+				// Call the function on page load to initialize the count
+				window.onload = function () {
+					limitCharacters();
+				};
+
+				// Attach an event listener to the textarea to track input changes
+				commentTextArea.addEventListener('input', limitCharacters);
+
+				function validateForm() {
+					const starInputs = document.querySelectorAll('input[name="rating"]');
+					let isRatingSelected = false;
+
+					// Check if any star rating is selected
+					starInputs.forEach(input => {
+						if (input.checked) {
+							isRatingSelected = true;
+						}
+					});
+
+					// If no star rating is selected, display an error message and prevent form submission
+					if (!isRatingSelected) {
+						const errorMessage = document.getElementById('ratingErrorMessage');
+						errorMessage.style.display = 'block';
+						return false; // Prevent form submission
+					}
+
+					// If a star rating is selected, hide the error message and allow form submission
+					const errorMessage = document.getElementById('ratingErrorMessage');
+					errorMessage.style.display = 'none';
+					return true; // Allow form submission
+				}
+
+				// Call the function after submitting a new rating and review to update the rating bars
+				function updateRatingBars() {
+					showRatingBars();
+					const starInputs = document.querySelectorAll('input[name="rating"]');
+					let hasRatingWithoutComment = false;
+
+					// Check if any star rating is selected without a comment
+					starInputs.forEach(input => {
+						if (input.checked) {
+							const comment = document.getElementById('comment').value.trim();
+							if (comment === '') {
+								hasRatingWithoutComment = true;
+							}
+						}
+					});
+
+					// If there is a star rating without a comment, display the rating bars
+					if (hasRatingWithoutComment) {
+						document.querySelector('.star-ratings-container').style.display = 'block';
+					}
+				}
+			</script>
+			<hr>
+			<h3>Existing Reviews:</h3>
+			<!-- Display reviews with comments -->
+			<div id="reviewBlock" th:each="review, iterStat : ${sellerReviewsWithComments}"
+				th:if="${iterStat.index < 3}">
+				<p><b>User:</b> <span th:text="${review.reviewer.name}"></span></p>
+				<!-- Display stars based on the rating -->
+				<p>
+					<b>Rating:</b>
+					<span th:each="i : ${#numbers.sequence(1, review.rating)}">&#9733;</span>
+				</p>
+				<p th:if="${review.comment}"><b>Comment:</b> <span th:text="${review.comment}"></span></p>
+				<hr>
+			</div>
+
+			<div class="hidden-reviews" th:each="review, iterStat : ${sellerReviewsWithComments}"
+				th:if="${iterStat.index >= 3}" style="display:none">
+				<p><b>User:</b> <span th:text="${review.reviewer.name}"></span></p>
+				<!-- Display stars based on the rating -->
+				<p>
+					<b>Rating:</b>
+					<span th:each="i : ${#numbers.sequence(1, review.rating)}">&#9733;</span>
+				</p>
+				<p th:if="${review.comment}"><b>Comment:</b> <span th:text="${review.comment}"></span></p>
+				<hr>
+			</div>
+
+			<div id="showMoreButton" th:if="${sellerReviewsWithComments.size() > 3}" style="text-align: center;">
+				<button type="button" class="btn btn-primary" onclick="showMoreReviews()">
+					Show More Reviews
+					<span th:text="${' (' + (sellerReviewsWithComments.size() - 3) + ' more)'}"></span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<br>
+	<div th:replace="fragments/footer"></div>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="/bootstrap/js/currencyConverter.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+		integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
+		crossorigin="anonymous"></script>
+	<!-- JavaScript code to show or hide the rating bars based on ratings presence -->
+	<script>
+		function showRatingBars() {
+			const ratingBarsContainer = document.querySelector('.star-ratings-container');
+			const ratingBars = ratingBarsContainer.querySelectorAll('.star-fill');
+
+			let totalRatings = 0;
+			let totalRatingValue = 0;
+
+			ratingBars.forEach((bar, index) => {
+				// Get the rating value from the index (index + 1)
+				const ratingValue = index + 1;
+
+				const widthPercentage = bar.style.width;
+				const rating = parseFloat(widthPercentage.substring(0, widthPercentage.length - 1));
+				if (!isNaN(rating) && rating > 0) {
+					totalRatingValue += ratingValue;
+					totalRatings++;
+				}
+			});
+
+			if (totalRatings === 0) {
+				// Hide the rating bars if there are no ratings
+				ratingBarsContainer.style.display = 'none';
+			} else {
+				// Show the rating bars if there are ratings
+				ratingBarsContainer.style.display = 'block';
+
+				// Calculate the average rating
+				const averageRating = totalRatingValue / totalRatings;
+				const averageValueElement = document.querySelector('.average-value');
+				averageValueElement.textContent = averageRating.toFixed(1); // Display the average rating with one decimal point
+			}
+		}
+
+		window.onload = function () {
+			showRatingBars();
+		};
+
+		// Call the function after submitting a new rating and review to update the rating bars
+		function updateRatingBars() {
+			showRatingBars(); // Recalculate the average rating based on updated values
+			const starInputs = document.querySelectorAll('input[name="rating"]');
+			let hasRatingWithoutComment = false;
+
+			// Check if any star rating is selected without a comment
+			starInputs.forEach(input => {
+				if (input.checked) {
+					const comment = document.getElementById('comment').value.trim();
+					if (comment === '') {
+						hasRatingWithoutComment = true;
+					}
+				}
+			});
+
+			// If there is a star rating without a comment, display the rating bars
+			if (hasRatingWithoutComment) {
+				document.querySelector('.star-ratings-container').style.display = 'block';
+			}
+		}
+
+		function showMoreReviews() {
+			const hiddenReviews = document.querySelectorAll('.hidden-reviews');
+			const showMoreButton = document.getElementById('showMoreButton');
+
+			// Toggle the visibility of all hidden reviews with comments
+			hiddenReviews.forEach(review => review.style.display = 'block');
+
+			// Count the number of hidden reviews with comments
+			const additionalReviewCount = hiddenReviews.length;
+
+			// Update the "Show more" button text
+			showMoreButton.textContent = `Show More Reviews (${additionalReviewCount} More)`;
+
+			// Hide the "Show More" button after displaying all reviews
+			showMoreButton.style.display = 'none';
+		}
+	</script>
+</body>
+
+</html>

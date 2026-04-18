@@ -1,0 +1,326 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<link rel="icon" href="/images/WorldBay_Logo.ico">
+	<title>WorldBay - Homepage</title>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
+		integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+
+	<style>
+		.category-container {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			margin-top: 1rem;
+		}
+
+		.category-item {
+			margin: 0.5rem;
+		}
+
+		.category-link {
+			text-decoration: none;
+			font-weight: bold;
+			color: #333;
+			transition: color 0.3s ease;
+		}
+
+		.category-link:hover {
+			color: #ff6f00;
+		}
+
+		.advertisement-image {
+			width: 150px;
+			height: auto;
+			object-fit: contain;
+		}
+
+		.carousel-inner {
+			height: 250px;
+		}
+
+		/* Carousel buttons */
+		.carousel-control-prev,
+		.carousel-control-next {
+			background-color: rgba(0, 0, 0, 0.1);
+			border-radius: 50%;
+			width: 40px;
+			height: 40px;
+			line-height: 40px;
+			font-size: 24px;
+		}
+
+		.carousel-control-prev-icon,
+		.carousel-control-next-icon {
+			color: #fff;
+			transition: color 0.3s;
+		}
+
+		.carousel-control-prev:hover,
+		.carousel-control-next:hover {
+			background-color: rgba(0, 0, 0, 0.2);
+		}
+
+		/* Search Bar */
+		.input-group {
+			width: 100%;
+		}
+
+		#searchInput {
+			border-radius: 0;
+			border-right: none;
+		}
+
+		#searchButton {
+			border-radius: 0;
+		}
+
+		.scroll-to-top-btn {
+			display: inline-block;
+			padding: 12px 20px;
+			font-size: 16px;
+			font-weight: bold;
+			color: #fff;
+			background-image: linear-gradient(45deg, #007bff, #0056b3);
+			border: none;
+			border-radius: 50px;
+			text-decoration: none;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			transition: transform 0.2s, box-shadow 0.2s;
+		}
+
+		.scroll-to-top-btn:hover {
+			transform: scale(1.05);
+			box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+			color: #fff;
+		}
+	</style>
+</head>
+
+<body>
+	<!-- Anchor Div -->
+	<div id="top"></div>
+	<div th:replace="fragments/navbarHeader"></div>
+
+	<!-- Search Bar -->
+	<div class="container mt-2 mb-2">
+		<div class="row justify-content-center">
+			<div class="col-md-6">
+				<div class="input-group">
+					<input type="text" class="form-control" id="searchInput" placeholder="Search items by name...">
+					<div class="input-group-append">
+						<button class="btn btn-primary" id="searchButton" type="submit">
+							<i class="fas fa-search"></i>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="text-center mb-2">
+		<!-- Categories -->
+		<div class="category-container">
+			<th:block th:each="category : ${listCategories}">
+				<div class="category-item">
+					<a th:href="@{/categories/{categoryId}(categoryId=${category.id})}" class="category-link"
+						th:text="${category.name}"></a>
+				</div>
+			</th:block>
+		</div>
+	</div>
+
+	<div class="text-center mt-4 mb-2">
+		<!-- Display Advertisements -->
+		<div class="advertisement-section">
+			<h2>Advertisements</h2>
+			<div id="advertisementCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+				<div class="carousel-inner">
+					<th:block th:each="item, status : ${advertisedItems}">
+						<div class="carousel-item" th:classappend="${status.index == 0} ? 'active'">
+							<div class="d-flex justify-content-center">
+								<div class="advertisement-item card">
+									<div class="card-body">
+										<a th:href="@{/items/{id}(id=${item.id})}">
+											<img th:src="@{/uploads/items/{id}/{imgpath}(id=${item.id}, imgpath=${item.imgName})}"
+												alt="Advertisement Image" class="advertisement-image card-img-top"
+												style="max-height: 100px; max-width: 200px;">
+										</a>
+										<h5 class="advertisement-title card-title" th:text="${item.name}"></h5>
+										<p class="advertisement-description card-text" th:text="${item.description}">
+										</p>
+										<a th:href="@{/items/{id}(id=${item.id})}" class="btn btn-primary">View</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</th:block>
+				</div>
+				<!-- Advertisement Carousel Controls -->
+				<button class="carousel-control-prev" type="button" data-bs-target="#advertisementCarousel"
+					data-bs-slide="prev">
+					<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+					<span class="visually-hidden">Previous</span>
+				</button>
+				<button class="carousel-control-next" type="button" data-bs-target="#advertisementCarousel"
+					data-bs-slide="next">
+					<span class="carousel-control-next-icon" aria-hidden="true"></span>
+					<span class="visually-hidden">Next</span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// Enable carousel auto-cycling on page load
+		window.addEventListener('load', function () {
+			const carousel = document.getElementById('advertisementCarousel');
+			const carouselInstance = new bootstrap.Carousel(carousel, {
+				interval: 5000,
+				pause: 'hover'
+			});
+		});
+	</script>
+
+
+
+	<div class="d-flex flex-wrap justify-content-center mb-3">
+		<th:block th:each="item:${listItems}">
+			<div class="card m-4" style="width: 17rem;">
+				<div
+					style="border: 1px solid #ddd; padding: 10px; width: 100%; height: 200px; display: inline-block; text-align: center;">
+					<img class="card-img-top"
+						th:src="@{/uploads/items/{id}/{ImgName} (id = ${item.id}, ImgName = ${item.imgName})}"
+						alt="Card image cap" style="height: 100%; max-width: 100%; object-fit: contain;">
+				</div>
+				<div class="card-body" style="position: relative;">
+					<h5 class="card-title" th:text="${item.name}"></h5>
+					<br>
+					<p class="card-text">
+						<b>Seller:</b>
+						<a th:href="@{/seller/{sellerId}(sellerId=${item.user.id})}">
+							<span th:text="${item.user.name}"></span>
+						</a>
+					</p>
+					<p class="card-text">
+						<b>Price:</b> $<span th:text="${#numbers.formatDecimal(item.price, 1, 2)}"></span>
+					</p>
+					<p class="card-text">
+						<b>Category:</b> <span th:text="${item.category.name}"></span>
+					</p>
+					<p class="card-text">
+						<b>Quantity:</b> <span th:text="${item.quantity}"></span>
+					</p>
+					<p class="card-text">
+						<b>Description:</b><br> <span th:text="${item.description}"></span>
+					</p>
+					<br> <br> <a th:href="@{/items/{id}(id=${item.id})}" class="btn btn-dark"
+						style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);">View</a>
+				</div>
+			</div>
+		</th:block>
+	</div>
+
+	<!-- Pagination navigation buttons -->
+	<div class="d-flex justify-content-center mt-3">
+		<nav aria-label="Item Pagination">
+			<ul class="pagination" id="paginationContainer"></ul>
+		</nav>
+	</div>
+
+	<!-- Anchor link to scroll to the top of the index page -->
+	<div style="text-align: center; margin-top: 20px; margin-bottom:20px;">
+		<a href="#top" class="scroll-to-top-btn">Back to top</a>
+	</div>
+
+	<div th:replace="fragments/footer"></div>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="/bootstrap/js/currencyConverter.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+		integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
+		crossorigin="anonymous"></script>
+
+	<script>
+		$(document).ready(function () {
+			// Reference to the search input, item container, and item cards
+			const searchInput = $('#searchInput');
+			const itemContainer = $('#itemContainer');
+			const itemCards = $('.card');
+			const itemsPerPage = 35; // Number of items to display per page
+			let currentPage = 1; // Current page number
+
+			// Function to filter and paginate items based on the search input and current page
+			function filterAndPaginateItems() {
+				const searchTerm = searchInput.val().trim().toLowerCase();
+
+				// Filter the item cards based on the search input
+				itemCards.each(function () {
+					const itemName = $(this).find('.card-title').text().trim().toLowerCase();
+					if (searchTerm === '' || itemName.includes(searchTerm)) {
+						$(this).show();
+					} else {
+						$(this).hide();
+					}
+				});
+
+				// Paginate the items
+				const itemsToShow = itemCards.filter(':visible');
+				const numPages = Math.ceil(itemsToShow.length / itemsPerPage);
+				currentPage = Math.min(currentPage, numPages); // Ensure current page is within the valid range
+
+				// Display only the items for the current page
+				const startIndex = (currentPage - 1) * itemsPerPage;
+				const endIndex = startIndex + itemsPerPage;
+				itemsToShow.hide().slice(startIndex, endIndex).show();
+
+				// Update pagination buttons
+				updatePaginationButtons(numPages);
+			}
+
+			// Function to update the pagination buttons based on the number of pages
+			function updatePaginationButtons(numPages) {
+				const paginationContainer = $('#paginationContainer');
+				paginationContainer.empty();
+
+				if (numPages <= 1) {
+					// If there's only one page, no need for pagination buttons
+					return;
+				}
+
+				// Create and add pagination buttons
+				for (let i = 1; i <= numPages; i++) {
+					const li = $('<li class="page-item"></li>');
+					const link = $(`<a class="page-link" href="#">${i}</a>`);
+
+					if (i === currentPage) {
+						li.addClass('active');
+					}
+
+					li.append(link);
+					paginationContainer.append(li);
+				}
+
+				// Attach click event listeners to pagination buttons
+				paginationContainer.find('a.page-link').on('click', function (event) {
+					event.preventDefault();
+					currentPage = parseInt($(this).text());
+					filterAndPaginateItems();
+				});
+			}
+
+			// Attach event listeners to the search input and search button
+			searchInput.on('input', filterAndPaginateItems);
+			$('#searchButton').on('click', filterAndPaginateItems);
+
+			// Call the function to initially display and paginate the items
+			filterAndPaginateItems();
+		});
+	</script>
+</body>
+
+</html>
